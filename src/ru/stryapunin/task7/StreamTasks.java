@@ -8,8 +8,8 @@ public class StreamTasks {
     public static Polyline buildPolyline(List<Point> points) {
         return new Polyline(
                 points.stream()
-                        .distinct()
                         .map(Point::normalized)
+                        .distinct()
                         .sorted(Comparator.comparingInt(p -> p.x))
                         .collect(Collectors.toList())
         );
