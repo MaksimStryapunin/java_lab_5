@@ -9,7 +9,6 @@ public final class InputValidator {
     private InputValidator() {
     }
 
-    /* ---------- Целое число ---------- */
     public static int readInt(String message) {
         while (true) {
             System.out.print(message);
@@ -26,7 +25,6 @@ public final class InputValidator {
         }
     }
 
-    /* ---------- Положительное целое ---------- */
     public static int readPositiveInt(String message) {
         while (true) {
             int value = readInt(message);
@@ -51,7 +49,6 @@ public final class InputValidator {
         }
     }
 
-    /* ---------- Строка ---------- */
     public static String readString(String message) {
         while (true) {
             System.out.print(message);
