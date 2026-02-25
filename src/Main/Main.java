@@ -1,9 +1,16 @@
 package Main;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.Collectors;
+
 import ru.stryapunin.task2.MeowCounter;
 import ru.stryapunin.task2.Meowable;
+import ru.stryapunin.task2.MeowService;
+import ru.stryapunin.task7.FileNameGrouping;
 import ru.stryapunin.validation.InputValidator;
 import ru.stryapunin.task1.FractionCached;
 import ru.stryapunin.task2.Cat;
@@ -88,24 +95,14 @@ public class Main {
         System.out.println("Значение: " + fraction.getValue());
     }
     private static void task2() { //Задание 2
-        System.out.println("\n--- Мяуканье котов ---");
-
         MeowCounter.reset();
-
         Meowable cat1 = new MeowCounter(new Cat("Барсик"));
         Meowable cat2 = new MeowCounter(new Cat("Мурзик"));
-        cat1.meow();
-        cat1.meow();
-        cat1.meow();
-        cat2.meow();
-
+        int MewCount = MeowService.makeAllMeow(cat1, cat2, cat1, cat2);
         System.out.println("Количество мяуканий: " + MeowCounter.getCount());
     }
     private static void task3() { //Задание 3
-        System.out.println("\n--- List: удаление значений ---");
-
         int size = InputValidator.readPositiveInt("Введите количество элементов списка: ");
-
         List<Integer> list = new ArrayList<>();
         for (int i = 0; i < size; i++) {
             int value = InputValidator.readInt("Элемент [ " + i + "]: ");
@@ -120,24 +117,16 @@ public class Main {
     }
 
     private static void task4() { //Задание 4
-        System.out.println("\n--- Map: результаты олимпиады ---");
-
-        int count = InputValidator.readPositiveInt(
-                "Введите количество участников: "
-        );
-
+        int count = InputValidator.readPositiveInt("Введите количество участников: ");
         Map<String, Integer> results = new HashMap<>();
-
         for (int i = 0; i < count; i++) {
             System.out.println("\nУчастник " + (i + 1));
-
             String lastName = InputValidator.readNameWithLength(
                     "Фамилия: ", 2, 20
             );
             String firstName = InputValidator.readNameWithLength(
                     "Имя: ", 2, 20
             );
-
             int s1 = InputValidator.readScorePart(
                     "Результат 1 (0–25): "
             );
@@ -147,15 +136,12 @@ public class Main {
             int s3 = InputValidator.readScorePart(
                     "Результат 3 (0–25): "
             );
-
             int total = s1 + s2 + s3;
-
             results.put(
                     lastName + " " + firstName,
                     total
             );
         }
-
         System.out.println("\nВсе результаты:");
         results.forEach(
                 (name, score) ->
@@ -167,78 +153,63 @@ public class Main {
     }
 
     private static void task5() { //Задание 5
-        System.out.println(
-                "\n--- Set: русские согласные, входящие ровно в одно слово ---"
-        );
-
-        int count = InputValidator.readPositiveInt(
-                "Введите количество слов: "
-        );
-
+        String filename = InputValidator.readString("Введите имя файла: ");
         List<String> words = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            String word = InputValidator.readString(
-                    "Слово " + (i + 1) + ": "
-            );
-            words.add(word);
+        try (Scanner fileScanner = new Scanner(new File(filename))) {
+            while (fileScanner.hasNext()) {
+                String word = fileScanner.next().replaceAll("[^а-яА-ЯёЁ]", "").toLowerCase();
+                if (!word.isEmpty()) {
+                    words.add(word);
+                }
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Файл не найден.");
+            return;
         }
-
         System.out.println("Слова: " + words);
-
-        Set<Character> result =
-                TextSetTasks.lettersInOneWord(words);
-
-        System.out.println(
-                "Русские согласные, входящие ровно в одно слово:"
-        );
-        System.out.println(result);
+        Set<Character> result = TextSetTasks.lettersInOneWord(words);
+        System.out.println("Русские согласные, входящие ровно в одно слово: " + result);
     }
 
     private static void task6() { //Задание 6
-        System.out.println("\n--- Queue: равенство диапазона ---");
-
-        Queue<Integer> queue = new LinkedList<>(List.of(5, 5, 5, 2, 5));
+        int size = InputValidator.readPositiveInt("Введите количество элементов в очереди: ");
+        Queue<Integer> queue = new LinkedList<>();
+        for (int i = 0; i < size; i++) {
+            int value = InputValidator.readInt("Элемент " + i + ": ");
+            queue.add(value);
+        }
         System.out.println("Очередь: " + queue);
-
         int i = InputValidator.readInt("Введите i: ");
         int j = InputValidator.readInt("Введите j: ");
-
         boolean result = QueueTasks.isEqualSegment(queue, i, j);
         System.out.println("Результат: " + result);
     }
 
     private static void task7_1() { //Задание 7.1
-        System.out.println("\n--- Stream: ломаная ---");
-
         List<Point> points = List.of(
                 new Point(1, -2),
                 new Point(3, 4),
                 new Point(1, -2),
                 new Point(2, -5)
         );
-
         System.out.println("Точки:");
         points.forEach(System.out::println);
-
         Polyline line = StreamTasks.buildPolyline(points);
         System.out.println("Результат:");
         System.out.println(line);
     }
     private static void task7_2() { //Задание 7.2
-        System.out.println("\n--- Stream: ломаная ---");
-
-        List<Point> points = List.of(
-                new Point(1, -2),
-                new Point(3, 4),
-                new Point(1, -2),
-                new Point(2, -5)
-        );
-
-        System.out.println("Точки:");
-        points.forEach(System.out::println);
-
-        Polyline line = StreamTasks.buildPolyline(points);
-        System.out.println("Результат:");
-        System.out.println(line);
+        String filename = InputValidator.readString("Введите имя файла: ");
+        try {
+            Map<Integer, List<String>> result = FileNameGrouping.groupByNumber(filename);
+            System.out.println("Результат группировки:");
+            // Красивый вывод в формате [5:[Вася, Аня], 3:[Петя]]
+            String output = result.entrySet().stream()
+                    .map(e -> e.getKey() + ":" + e.getValue())
+                    .collect(Collectors.joining(", ", "[", "]"));
+            System.out.println(output);
+        } catch (IOException e) {
+            System.out.println("Ошибка при чтении файла: " + e.getMessage());
+        }
     }
 }
